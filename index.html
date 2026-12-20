@@ -86,6 +86,8 @@
     .ghost-btn.copied { border-color: var(--de-accent); color: var(--de-accent); }
     h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(2.5rem, 7vw, 4.6rem); line-height: 0.98; letter-spacing: -0.02em; margin: 22px 0 12px; max-width: 13ch; }
     h1 em { font-style: italic; color: var(--eu-accent); }
+    .de-flag-text { display: inline-block; line-height: 1.02; padding: 0 0.02em; background: linear-gradient(180deg, #111111 0%, #111111 54%, #D00000 54%, #D00000 68%, #D49B00 68%, #D49B00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,0.08)); }
+    [data-theme="dark"] .de-flag-text { background: linear-gradient(180deg, #454B58 0%, #454B58 54%, #E82127 54%, #E82127 68%, #FFCE00 68%, #FFCE00 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0.45px rgba(255,255,255,0.28); filter: drop-shadow(0 0 1px rgba(255,255,255,0.10)); }
     h1 .de { font-style: italic; color: var(--de-accent); }
     .subtitle { margin: 0; max-width: 62ch; color: var(--text-secondary); font-size: 1rem; }
     .coords { margin-top: 10px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.04em; }
@@ -375,7 +377,7 @@
           </button>
         </div>
       </div>
-      <h1>EU + Germany <em>AI Ecosystem</em> <span class="de">Atlas</span></h1>
+      <h1>EU + <span class="de-flag-text">Germany</span> <em>AI Ecosystem</em> <span class="de">Atlas</span></h1>
       <p class="subtitle">A clickable map of 16 public European Union and German AI programmes: policy, funding, SME qualification, free learning, university research, and founder grants. Tap any programme to see how it connects, then open the official site.</p>
       <div class="coords" aria-hidden="true">N 50°51′ · E 4°21′ Brussels  →  N 52°31′ · E 13°24′ Berlin</div>
       <div class="stats" aria-label="Key figures">
@@ -657,7 +659,7 @@
         '<div class="atlas" id="atlas">' +
           '<svg class="atlas-svg" id="atlas-svg" aria-hidden="true"></svg><svg class="atlas-svg atlas-labels" id="atlas-labels" aria-hidden="true"></svg>' +
           '<section class="atlas-layer atlas-eu" aria-label="EU layer"><div class="layer-head"><h3>EU Layer</h3><span class="badge badge-eu">10 Programmes</span><span class="rule"></span><small>Policy → Delivery → Funding → Learning</small></div><div class="bands">' + bands + '</div></section>' +
-          '<section class="atlas-layer atlas-de" aria-label="Germany layer"><div class="layer-head"><h3>Germany — Youth-to-Founder Pathway</h3><span class="badge badge-de">6 Stages</span><span class="rule"></span><small>School → Founder</small></div><div class="pipeline">' + de.map(function(n) { return mapNode(n, i++); }).join("") + '</div></section>' +
+          '<section class="atlas-layer atlas-de" aria-label="Germany layer"><div class="layer-head"><h3><span class="de-flag-text">Germany</span> — Youth-to-Founder Pathway</h3><span class="badge badge-de">6 Stages</span><span class="rule"></span><small>School → Founder</small></div><div class="pipeline">' + de.map(function(n) { return mapNode(n, i++); }).join("") + '</div></section>' +
           '<div class="legend" aria-label="Legend">' +
             '<span>' + line("funds") + 'Funds</span><span>' + line("hosts") + 'Hosts / catalogues</span><span>' + line("collab") + 'Policy ↔ delivery</span>' +
             '<span>' + line("separate") + 'Separate academies</span><span>' + line("bridge") + 'EU → Germany bridge</span><span>' + line("pathway", true) + 'Pathway flow</span>' +
@@ -774,7 +776,7 @@
       }
       if (de.length) {
         var rail = de.length === 6 ? '<nav class="pathway-rail" aria-label="Pathway stages">' + de.map(function(n) { return '<button type="button" data-jump="' + n.id + '"><span class="n">' + pad(n.stageNumber) + '</span><span class="l">' + escapeHtml(n.group) + '</span></button>'; }).join("") + '</nav>' : "";
-        html += '<section class="dir-section" aria-label="Germany Layer"><div class="layer-head"><h3>Germany — Youth-to-Founder Pathway</h3><span class="badge badge-de">' + de.length + (de.length === 1 ? " Stage" : " Stages") + '</span></div>' + rail + '<div class="cards">' + de.map(function(n) { return card(n, i++); }).join("") + '</div></section>';
+        html += '<section class="dir-section" aria-label="Germany Layer"><div class="layer-head"><h3><span class="de-flag-text">Germany</span> — Youth-to-Founder Pathway</h3><span class="badge badge-de">' + de.length + (de.length === 1 ? " Stage" : " Stages") + '</span></div>' + rail + '<div class="cards">' + de.map(function(n) { return card(n, i++); }).join("") + '</div></section>';
       }
       return html;
     }
