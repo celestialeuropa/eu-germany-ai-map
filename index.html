@@ -26,6 +26,7 @@
         else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
         else document.documentElement.setAttribute("data-theme", "light");
       } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+      try { if ("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("js-reveal"); } catch (e) {}
     })();
   </script>
   <style>
@@ -368,14 +369,106 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       html { scroll-behavior: auto; }
     }
+    /* ===== v6: European motion layer ===== */
+    :root, [data-theme="light"] { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --eu-blue-c: #003399; --eu-gold-c: #C68B00; --de-k: #141414; --de-r: #CC1111; --de-g: #C68B00; --emb-disc: #003399; --emb-star: #FFCC00; --glow-eu: rgba(0,51,153,0.30); --glow-de: rgba(204,17,17,0.24); --glow-gold: rgba(198,139,0,0.45); }
+    [data-theme="dark"] { --eu-blue-c: #6AA6FF; --eu-gold-c: #FFCE00; --de-k: #6B7180; --de-r: #F04438; --de-g: #FFCE00; --emb-disc: #0B2E80; --emb-star: #FFD21F; --glow-eu: rgba(106,166,255,0.28); --glow-de: rgba(240,68,56,0.24); --glow-gold: rgba(255,206,0,0.35); }
+    .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 75; pointer-events: none; }
+    .scroll-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--eu-blue-c) 0%, var(--eu-blue-c) 18%, var(--eu-gold-c) 55%, var(--de-r) 100%); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); will-change: clip-path; }
+    .masthead::after { display: none; }
+    .graticule { position: absolute; top: -4px; left: -20px; width: calc(100% + 40px); height: 100%; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 35%, #000 70%), linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 35%, #000 70%); }
+    .graticule .g-line { fill: none; stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.45; }
+    [data-theme="dark"] .graticule .g-line { opacity: 0.32; }
+    body.drawer-open .toast { bottom: calc(112px + env(safe-area-inset-bottom)); }
+    .graticule .g-drift { animation: gratDrift 60s ease-in-out infinite alternate; transform-origin: 1010px 250px; transform-box: view-box; }
+    @keyframes gratDrift { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    .hero-in { animation: heroIn 900ms var(--ease-out) both; animation-delay: calc(var(--h, 0) * 90ms + 60ms); }
+    @keyframes heroIn { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+    .emblem-wrap { width: 210px; height: 210px; margin-top: 8px; }
+    .emblem { width: 100%; height: 100%; display: block; overflow: visible; }
+    .emb-halo { fill: var(--gold-tint); }
+    .emb-ring { fill: none; stroke: var(--border-strong); stroke-width: 0.8; }
+    .emb-disc { fill: var(--emb-disc); }
+    .emb-grat { fill: none; stroke: rgba(255,255,255,0.16); stroke-width: 0.6; }
+    .emb-tick { stroke: var(--text-muted); stroke-width: 0.8; }
+    .emb-tick.major { stroke: var(--eu-gold-c); stroke-width: 1.4; }
+    .emb-diamond { fill: var(--eu-gold-c); }
+    .emb-rot { transform-origin: 100px 100px; transform-box: view-box; animation: spin 60s linear infinite; will-change: transform; }
+    .emb-rot-rev { transform-origin: 100px 100px; transform-box: view-box; animation: spin 120s linear infinite reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .emb-star { fill: var(--emb-star); transform-box: fill-box; transform-origin: center; animation: twinkle 3.6s ease-in-out infinite; animation-delay: calc(var(--k) * 300ms); }
+    @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
+    .emb-center { fill: rgba(255,255,255,0.9); font-family: var(--font-serif); font-style: italic; font-size: 15px; }
+    .emb-sub { fill: rgba(255,255,255,0.55); font-family: var(--font-mono); font-size: 5.2px; letter-spacing: 1.2px; }
+    @media (max-width: 960px) { .emblem-wrap { width: 150px; height: 150px; } }
+    @media (max-width: 640px) { .hero { gap: 8px; align-items: start; } .emblem-wrap { width: 84px; height: 84px; margin-top: 24px; } .emb-center, .emb-sub { display: none; } }
+    .stat-num { font-variant-numeric: tabular-nums; }
+    /* ribbons */
+    .ribbon { position: relative; height: 3px; margin: 0 0 14px; border-radius: 2px; transform-origin: left center; }
+    .ribbon-eu { background: linear-gradient(90deg, var(--eu-blue-c) 0%, var(--eu-blue-c) 62%, var(--eu-gold-c) 62%, var(--eu-gold-c) 100%); }
+    .ribbon-eu .ribbon-mark { position: absolute; left: 62%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); background: var(--bg-page); border-radius: 50%; }
+    .ribbon-eu .ribbon-mark svg { width: 22px; height: 22px; display: block; animation: spin 40s linear infinite; }
+    .ribbon-de { height: 6px; background: linear-gradient(180deg, var(--de-k) 0%, var(--de-k) 33.4%, var(--de-r) 33.4%, var(--de-r) 66.7%, var(--de-g) 66.7%, var(--de-g) 100%); }
+    .atlas-de .ribbon-de, .dir-section .ribbon-de { margin-top: 4px; }
+    /* reveal */
+    .js-reveal .reveal { opacity: 0; transform: translate3d(0, 20px, 0); transition: opacity 700ms var(--ease-out) var(--d, 0ms), transform 700ms var(--ease-out) var(--d, 0ms); }
+    .js-reveal .reveal.in { opacity: 1; transform: none; }
+    .js-reveal .ribbon.reveal { opacity: 1; transform: scaleX(0); transition: transform 1100ms var(--ease-out) var(--d, 0ms); }
+    .js-reveal .ribbon.reveal.in { transform: scaleX(1); }
+    .animate .card { animation: none; }
+    /* micro-interactions */
+    .segmented { position: relative; }
+    .seg-pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: var(--radius-pill); background: var(--pill-active-bg); z-index: 0; box-shadow: 0 4px 12px -4px rgba(0,0,0,0.25); }
+    .seg-pill.ready { transition: transform 520ms var(--ease-spring), width 520ms var(--ease-spring); }
+    .segmented button { position: relative; z-index: 1; transition: color 260ms ease; }
+    .segmented.has-pill button[aria-pressed="true"] { background: transparent; }
+    .segmented button:active { transform: scale(0.97); }
+    .role-chip { transition: background 220ms ease, color 220ms ease, border-color 220ms ease, transform 380ms var(--ease-spring), box-shadow 220ms ease; }
+    .role-chip:hover { transform: translateY(-1px); }
+    .role-chip:active { transform: scale(0.95); }
+    .role-chip[aria-pressed="true"] { box-shadow: 0 6px 16px -8px var(--glow-gold); }
+    .role-chip.pop { animation: chipPop 520ms var(--ease-spring); }
+    @keyframes chipPop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .card { transition: box-shadow 280ms var(--ease-out), transform 280ms var(--ease-out), border-color 280ms ease, opacity 200ms; }
+    .card-eu:hover { border-color: var(--eu-border); box-shadow: 0 20px 40px -20px var(--glow-eu), 0 0 0 1px var(--eu-border); transform: translateY(-3px); }
+    .card-de:hover { border-color: var(--gold-border); box-shadow: 0 20px 40px -20px var(--glow-de), 0 0 0 1px var(--glow-gold); transform: translateY(-3px); }
+    .card:active { transform: translateY(-1px) scale(0.995); }
+    .mnode-eu:hover, .mnode-eu.is-focus { box-shadow: 0 16px 32px -16px var(--glow-eu), 0 0 0 1px var(--eu-border); }
+    .mnode-de:hover, .mnode-de.is-focus { box-shadow: 0 16px 32px -16px var(--glow-de), 0 0 0 1px var(--glow-gold); }
+    .mnode:active { transform: scale(0.98); }
+    .drawer { transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), visibility 520ms; }
+    .save-btn.pop svg, .ghost-btn.copied svg { animation: iconPop 560ms var(--ease-spring); }
+    @keyframes iconPop { 0% { transform: scale(1); } 35% { transform: scale(1.4) rotate(-8deg); } 100% { transform: scale(1); } }
+    /* living beams */
+    .edge-flow { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1 14; animation: flow 1.7s linear infinite; opacity: 0.75; transition: opacity 200ms; }
+    .edge-flow.t-funds, .edge-flow.t-hosts, .edge-flow.t-collab { stroke: var(--eu-accent); }
+    .edge-flow.t-bridge { stroke: var(--eu-gold-c); }
+    .edge-flow.t-pathway { stroke: var(--eu-gold-c); stroke-dasharray: 1 11; animation-duration: 1.2s; }
+    .edge-flow.t-soft { stroke: var(--text-muted); opacity: 0.45; }
+    .particle-halo { opacity: 0.22; transition: opacity 200ms; }
+    .particle-core { transition: opacity 200ms; }
+    .particle-halo.t-funds, .particle-core.t-funds, .particle-halo.t-hosts, .particle-core.t-hosts, .particle-halo.t-collab, .particle-core.t-collab { fill: var(--eu-accent); }
+    .particle-halo.t-bridge, .particle-core.t-bridge, .particle-halo.t-pathway, .particle-core.t-pathway { fill: var(--eu-gold-c); }
+    .particle-halo.t-soft, .particle-core.t-soft { fill: var(--text-muted); }
+    .atlas.has-focus .edge-flow:not(.is-active), .atlas.has-focus .particle-halo:not(.is-active), .atlas.has-focus .particle-core:not(.is-active) { opacity: 0.06; }
+    .atlas.role-on .edge-flow, .atlas.role-on .particle-halo, .atlas.role-on .particle-core { opacity: 0.1; }
+    .role-path-halo { stroke-opacity: 0.22; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 900ms var(--ease-out) forwards; }
+    .role-path { opacity: 0; animation: fadeIn 400ms ease forwards, flow 1.1s linear infinite; }
+    .role-particle { fill: var(--gold); }
+    .role-particle-halo { fill: var(--gold); opacity: 0.25; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .role-path-halo { stroke-dashoffset: 0; } .role-path { opacity: 1; } .js-reveal .reveal, .js-reveal .ribbon.reveal { opacity: 1; transform: none; } }
   </style>
 </head>
 <body id="top">
   <a class="skip-link" href="#ecosystem-root">Skip to programmes</a>
   <div class="top-rule" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-bar"></span></div>
   <div class="container">
     <header class="masthead">
-      <div class="masthead-bar">
+      <svg class="graticule" viewBox="0 0 1200 460" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g class="g-drift"><circle class="g-line" cx="1010" cy="250" r="90"/><circle class="g-line" cx="1010" cy="250" r="156"/><circle class="g-line" cx="1010" cy="250" r="222"/><circle class="g-line" cx="1010" cy="250" r="288"/><circle class="g-line" cx="1010" cy="250" r="354"/><circle class="g-line" cx="1010" cy="250" r="420"/><circle class="g-line" cx="1010" cy="250" r="486"/><ellipse class="g-line" cx="1010" cy="250" rx="70" ry="440"/><ellipse class="g-line" cx="1010" cy="250" rx="150" ry="440"/><ellipse class="g-line" cx="1010" cy="250" rx="230" ry="440"/><ellipse class="g-line" cx="1010" cy="250" rx="310" ry="440"/><line class="g-line" x1="483.8" y1="58.5" x2="1536.2" y2="441.5"/><line class="g-line" x1="688.8" y1="-208.7" x2="1331.2" y2="708.7"/><line class="g-line" x1="1331.2" y1="-208.7" x2="688.8" y2="708.7"/><line class="g-line" x1="1536.2" y1="58.5" x2="483.8" y2="441.5"/></g></svg>
+      <div class="masthead-bar hero-in" style="--h:0">
         <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span>Interactive Atlas · EU &amp; Germany · Dec 2026</span></div>
         <div class="head-actions">
           <button type="button" class="ghost-btn" id="share-btn" aria-label="Copy a link to this exact view">
@@ -387,16 +480,16 @@
           </button>
         </div>
       </div>
-      <h1>EU + Germany <em>AI Ecosystem</em> <span class="de">Atlas</span></h1>
-      <p class="subtitle">A clickable map of 16 public European Union and German AI programmes: policy, funding, SME qualification, free learning, university research, and founder grants. Tap any programme to see how it connects, then open the official site.</p>
-      <div class="coords" aria-hidden="true">N 50°51′ · E 4°21′ Brussels  →  N 52°31′ · E 13°24′ Berlin</div>
-      <div class="stats" aria-label="Key figures">
-        <div class="stat"><span class="stat-num">16</span><span class="stat-lbl">Programmes</span></div>
-        <div class="stat"><span class="stat-num">€95B</span><span class="stat-lbl">ESF+ Pool</span></div>
-        <div class="stat"><span class="stat-num">47k</span><span class="stat-lbl">EDIH Orgs</span></div>
-        <div class="stat"><span class="stat-num">200k+</span><span class="stat-lbl">KI-Campus Learners</span></div>
+      <div class="hero"><h1 class="hero-in" style="--h:1">EU + Germany <em>AI Ecosystem</em> <span class="de">Atlas</span></h1><div class="emblem-wrap hero-in" style="--h:2" aria-hidden="true"><svg class="emblem" id="emblem" viewBox="0 0 200 200"></svg></div></div>
+      <p class="subtitle hero-in" style="--h:3">A clickable map of 16 public European Union and German AI programmes: policy, funding, SME qualification, free learning, university research, and founder grants. Tap any programme to see how it connects, then open the official site.</p>
+      <div class="coords hero-in" style="--h:4" aria-hidden="true">N 50°51′ · E 4°21′ Brussels  →  N 52°31′ · E 13°24′ Berlin</div>
+      <div class="stats hero-in" style="--h:5" aria-label="Key figures: 16 programmes, 95 billion euro ESF+ pool, 47 thousand EDIH organisations, over 200 thousand KI-Campus learners">
+        <div class="stat"><span class="stat-num" data-to="16">16</span><span class="stat-lbl">Programmes</span></div>
+        <div class="stat"><span class="stat-num" data-to="95" data-pre="€" data-suf="B">€95B</span><span class="stat-lbl">ESF+ Pool</span></div>
+        <div class="stat"><span class="stat-num" data-to="47" data-suf="k">47k</span><span class="stat-lbl">EDIH Orgs</span></div>
+        <div class="stat"><span class="stat-num" data-to="200" data-suf="k+">200k+</span><span class="stat-lbl">KI-Campus Learners</span></div>
       </div>
-      <section class="roles" aria-label="Find your path">
+      <section class="roles hero-in" style="--h:6" aria-label="Find your path">
         <div class="roles-head"><h2>Find your path</h2><span>1 tap · curated sequence</span></div>
         <div class="role-chips" id="role-chips" role="group" aria-label="Choose a role"></div>
         <div class="role-banner" id="role-banner" aria-live="polite"></div>
@@ -404,7 +497,7 @@
     </header>
 
     <section class="comparison-wrap" aria-label="Academy distinction">
-      <div class="comparison-card">
+      <div class="comparison-card reveal">
         <div class="comparison-head"><span>Two Academies, Not One</span><span>Key Distinction</span></div>
         <div class="comparison-grid">
           <div class="comparison-col">
@@ -424,7 +517,7 @@
 
   <section class="controls-sticky" aria-label="View, filter and search">
     <div class="controls-inner">
-      <div class="segmented" role="group" aria-label="View mode">
+      <div class="segmented" role="group" aria-label="View mode"><span class="seg-pill" id="seg-pill" aria-hidden="true"></span>
         <button type="button" data-view="map" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 9M17 7l-4 9M7.2 6h9.6"/></svg>Interactive Map</button>
         <button type="button" data-view="directory" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Full Directory</button>
       </div>
@@ -448,9 +541,9 @@
     <div class="container">
       <h2>How to use this map</h2>
       <div class="guide-grid">
-        <div class="guide-col"><span class="guide-num">I.</span><h3>For SMEs &amp; Leaders</h3><p>Start with ZUKIPRO Hessen, Mittelstand-Digital Zentren, or your regional EDIH for free, vendor-neutral AI Act literacy and piloting, then pair with Bundesagentur für Arbeit reskilling subsidies.</p></div>
-        <div class="guide-col"><span class="guide-num">II.</span><h3>For Talent &amp; Students</h3><p>Build fundamentals free on Elements of AI and KI-Campus, then step into paid Duales Studium / IT Ausbildung, tuition-free German AI master's programmes, Konrad Zuse Schools, or Erasmus Mundus.</p></div>
-        <div class="guide-col"><span class="guide-num">III.</span><h3>For Founders</h3><p>Use German university research hubs (hessian.AI, DFKI, Max Planck, ELLIS) to incubate technical prototypes, fund 12 months of non-dilutive runway via EXIST, and track EU policy through the Apply AI Alliance.</p></div>
+        <div class="guide-col reveal" style="--d:0ms"><span class="guide-num">I.</span><h3>For SMEs &amp; Leaders</h3><p>Start with ZUKIPRO Hessen, Mittelstand-Digital Zentren, or your regional EDIH for free, vendor-neutral AI Act literacy and piloting, then pair with Bundesagentur für Arbeit reskilling subsidies.</p></div>
+        <div class="guide-col reveal" style="--d:110ms"><span class="guide-num">II.</span><h3>For Talent &amp; Students</h3><p>Build fundamentals free on Elements of AI and KI-Campus, then step into paid Duales Studium / IT Ausbildung, tuition-free German AI master's programmes, Konrad Zuse Schools, or Erasmus Mundus.</p></div>
+        <div class="guide-col reveal" style="--d:220ms"><span class="guide-num">III.</span><h3>For Founders</h3><p>Use German university research hubs (hessian.AI, DFKI, Max Planck, ELLIS) to incubate technical prototypes, fund 12 months of non-dilutive runway via EXIST, and track EU policy through the Apply AI Alliance.</p></div>
       </div>
       <div class="colophon"><span>Verified Dec 2026 · Public reference · Official EU &amp; German programme links</span><a href="#top">Back to top ↑</a></div>
     </div>
@@ -552,6 +645,12 @@
     var state = { view: "map", role: "all", filter: "all", q: "" };
     var saved = loadSaved();
     var hoverId = null, drawerId = null, lastFocus = null, animateNext = true;
+    var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var revealNow = false, roleAnimStart = performance.now(), io = null;
+    function rv() { return revealNow ? " reveal" : ""; }
+    var MINI_STARS = (function() { var o = '<svg viewBox="-11 -11 22 22" aria-hidden="true">'; for (var k = 0; k < 12; k++) { var a = -Math.PI / 2 + k * Math.PI / 6; o += '<circle cx="' + (7.4 * Math.cos(a)).toFixed(2) + '" cy="' + (7.4 * Math.sin(a)).toFixed(2) + '" r="1.25" style="fill:var(--eu-gold-c)"/>'; } return o + '</svg>'; })();
+    function ribbonEu() { return '<div class="ribbon ribbon-eu' + rv() + '" aria-hidden="true"><span class="ribbon-mark">' + MINI_STARS + '</span></div>'; }
+    function ribbonDe() { return '<div class="ribbon ribbon-de' + rv() + '" aria-hidden="true"></div>'; }
 
     var rootEl = document.getElementById("ecosystem-root");
     var tabsEl = document.getElementById("filter-tabs");
@@ -647,6 +746,7 @@
       }).join("");
     }
     function renderSegment() {
+      requestAnimationFrame(moveSegPill);
       document.querySelectorAll("[data-view]").forEach(function(b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === state.view)); });
     }
 
@@ -675,8 +775,8 @@
       return '<div class="view-title"><h2>Interactive ecosystem map</h2><p><span class="hint-mouse">Hover a programme to trace its connections · click for details</span><span class="hint-touch">Tap any programme for details &amp; connections</span></p></div>' +
         '<div class="atlas" id="atlas">' +
           '<svg class="atlas-svg" id="atlas-svg" aria-hidden="true"></svg><svg class="atlas-svg atlas-labels" id="atlas-labels" aria-hidden="true"></svg>' +
-          '<section class="atlas-layer atlas-eu" aria-label="EU layer"><div class="layer-head"><h3>' + euWords("European Union Layer") + '</h3><span class="badge badge-eu">10 Programmes</span><span class="rule"></span><small>' + euWords("Policy → Delivery → Funding → Learning") + '</small></div><div class="bands">' + bands + '</div></section>' +
-          '<section class="atlas-layer atlas-de" aria-label="Germany layer"><div class="layer-head"><h3>' + deWords("Germany — Youth-to-Founder Pathway") + '</h3><span class="badge badge-de">6 Stages</span><span class="rule"></span><small>' + deWords("School → Founder") + '</small></div><div class="pipeline">' + de.map(function(n) { return mapNode(n, i++); }).join("") + '</div></section>' +
+          '<section class="atlas-layer atlas-eu" aria-label="EU layer">' + ribbonEu() + '<div class="layer-head"><h3>' + euWords("European Union Layer") + '</h3><span class="badge badge-eu">10 Programmes</span><span class="rule"></span><small>' + euWords("Policy → Delivery → Funding → Learning") + '</small></div><div class="bands">' + bands + '</div></section>' +
+          '<section class="atlas-layer atlas-de" aria-label="Germany layer">' + ribbonDe() + '<div class="layer-head"><h3>' + deWords("Germany — Youth-to-Founder Pathway") + '</h3><span class="badge badge-de">6 Stages</span><span class="rule"></span><small>' + deWords("School → Founder") + '</small></div><div class="pipeline">' + de.map(function(n) { return mapNode(n, i++); }).join("") + '</div></section>' +
           '<div class="legend" aria-label="Legend">' +
             '<span>' + line("funds") + 'Funds</span><span>' + line("hosts") + 'Hosts / catalogues</span><span>' + line("collab") + 'Policy ↔ delivery</span>' +
             '<span>' + line("separate") + 'Separate academies</span><span>' + line("bridge") + 'EU → Germany bridge</span><span>' + line("pathway", true) + 'Pathway flow</span>' +
@@ -708,12 +808,20 @@
       svg.setAttribute("width", W); svg.setAttribute("height", H);
       var rects = {};
       atlas.querySelectorAll("[data-node]").forEach(function(el) { rects[el.getAttribute("data-node")] = rectOf(el, base); });
-      var out = "", labels = "";
-      EDGES.forEach(function(e) {
+      var out = "", labels = "", flows = "", parts = "";
+      EDGES.forEach(function(e, ei) {
         var a = rects[e.from], b = rects[e.to];
         if (!a || !b) return;
         var p = pathBetween(a, b), attrs = ' data-a="' + e.from + '" data-b="' + e.to + '"';
         out += '<path class="edge t-' + e.type + '"' + attrs + ' d="' + p.d + '"/>';
+        if (e.type !== "separate") {
+          flows += '<path class="edge-flow t-' + e.type + '"' + attrs + ' d="' + p.d + '"/>';
+          if (!reduced) {
+            var dur = (e.type === "pathway" ? 2.6 : 3.6) + (ei % 3) * 0.5, beg = (-((ei * 0.71) % dur)).toFixed(2);
+            var mo = '<animateMotion dur="' + dur + 's" begin="' + beg + 's" repeatCount="indefinite" path="' + p.d + '"/>';
+            parts += '<circle class="particle-halo t-' + e.type + '"' + attrs + ' r="5.5" cx="0" cy="0">' + mo + '</circle><circle class="particle-core t-' + e.type + '"' + attrs + ' r="2.3" cx="0" cy="0">' + mo + '</circle>';
+          }
+        }
         out += '<circle class="edge-dot t-' + e.type + '"' + attrs + ' cx="' + p.sx + '" cy="' + p.sy + '" r="3"/><circle class="edge-dot t-' + e.type + '"' + attrs + ' cx="' + p.ex + '" cy="' + p.ey + '" r="3"/>';
         if (e.label) {
           var inside = Object.keys(rects).some(function(k) { var q = rects[k]; return p.mx > q.x - 50 && p.mx < q.x + q.w + 50 && p.my > q.y - 12 && p.my < q.y + q.h + 12; });
@@ -721,16 +829,20 @@
           labels += '<text class="edge-label' + always + '"' + attrs + ' x="' + p.mx + '" y="' + (p.my - 5) + '" text-anchor="middle">' + escapeHtml(e.label) + '</text>';
         }
       });
+      out += flows + parts;
       var r = roleObj();
       if (r.steps) {
-        var rp = "";
+        var rp = "", segIdx = 0, elapsed = performance.now() - roleAnimStart;
         for (var i = 0; i < r.steps.length - 1; i++) {
           r.steps[i].forEach(function(fromId) {
             r.steps[i + 1].forEach(function(toId) {
               var a = rects[fromId], b = rects[toId];
               if (!a || !b) return;
               var p = pathBetween(a, b);
-              rp += '<path class="role-path-halo" d="' + p.d + '"/><path class="role-path" d="' + p.d + '"/>';
+              var dl = Math.round(segIdx * 280 - elapsed);
+              rp += '<path class="role-path-halo" pathLength="1" style="animation-delay:' + dl + 'ms" d="' + p.d + '"/><path class="role-path" style="animation-delay:' + (dl + 500) + 'ms, 0ms" d="' + p.d + '"/>';
+              if (!reduced) { var rmo = '<animateMotion dur="2.4s" begin="' + (-(segIdx * 0.6) % 2.4).toFixed(2) + 's" repeatCount="indefinite" path="' + p.d + '"/>'; rp += '<circle class="role-particle-halo" r="7">' + rmo + '</circle><circle class="role-particle" r="3.4">' + rmo + '</circle>'; }
+              segIdx++;
             });
           });
         }
@@ -764,7 +876,7 @@
       var m = meta(n), step = stepOf(n.id), eu = n.layer === "EU", roleOn = state.role !== "all";
       var kickerHtml = eu ? "EU · " + bandWords(n) : escapeHtml("Stage " + pad(n.stageNumber) + " · ") + stageWords(n);
       var extra = (n.extraLinks || []).map(function(l) { return '<a class="card-link" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(l.label) + ' ↗</a>'; }).join("");
-      return '<article class="card ' + (eu ? "card-eu" : "card-de") + (step ? " is-step" : (roleOn ? " is-recede" : "")) + '" id="node-' + n.id + '" style="--i:' + i + '">' +
+      return '<article class="card ' + (eu ? "card-eu" : "card-de") + (step ? " is-step" : (roleOn ? " is-recede" : "")) + (revealNow ? " reveal" : "") + '" id="node-' + n.id + '" style="--i:' + i + ';--d:' + ((i % 3) * 80) + 'ms">' +
         '<div class="card-top"><span class="card-kicker">' + kickerHtml + '</span>' + (step ? '<span class="step-badge">Step ' + step + '</span>' : '') + saveBtn(n.id) + '</div>' +
         '<h3 class="card-title"><a href="' + escapeHtml(n.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(n.title) + '<span class="ext" aria-hidden="true">↗</span></a></h3>' +
         '<p class="card-metric">' + escapeHtml(m.metric) + '</p>' +
@@ -783,17 +895,17 @@
       var eu = vis.filter(function(n) { return n.layer === "EU"; });
       var de = vis.filter(function(n) { return n.layer !== "EU"; }).sort(function(a, b) { return a.stageNumber - b.stageNumber; });
       if (eu.length) {
-        html += '<section class="dir-section" aria-label="EU Layer"><div class="layer-head"><h3>' + euWords("European Union Layer") + '</h3><span class="badge badge-eu">' + eu.length + (eu.length === 1 ? " Programme" : " Programmes") + '</span></div>';
+        html += '<section class="dir-section" aria-label="EU Layer">' + ribbonEu() + '<div class="layer-head' + rv() + '"><h3>' + euWords("European Union Layer") + '</h3><span class="badge badge-eu">' + eu.length + (eu.length === 1 ? " Programme" : " Programmes") + '</span></div>';
         EU_GROUPS.forEach(function(g) {
           var items = eu.filter(function(n) { return n.group === g.key; });
           if (!items.length) return;
-          html += '<div class="dir-band"><div class="dir-band-label">' + g.code + ' · ' + euWords(g.label, bandIndex(g.key)) + '</div><div class="cards">' + items.map(function(n) { return card(n, i++); }).join("") + '</div></div>';
+          html += '<div class="dir-band"><div class="dir-band-label' + rv() + '">' + g.code + ' · ' + euWords(g.label, bandIndex(g.key)) + '</div><div class="cards">' + items.map(function(n) { return card(n, i++); }).join("") + '</div></div>';
         });
         html += '</section>';
       }
       if (de.length) {
-        var rail = de.length === 6 ? '<nav class="pathway-rail" aria-label="Pathway stages">' + de.map(function(n) { return '<button type="button" data-jump="' + n.id + '"><span class="n">' + pad(n.stageNumber) + '</span><span class="l">' + stageWords(n) + '</span></button>'; }).join("") + '</nav>' : "";
-        html += '<section class="dir-section" aria-label="Germany Layer"><div class="layer-head"><h3>' + deWords("Germany — Youth-to-Founder Pathway") + '</h3><span class="badge badge-de">' + de.length + (de.length === 1 ? " Stage" : " Stages") + '</span></div>' + rail + '<div class="cards">' + de.map(function(n) { return card(n, i++); }).join("") + '</div></section>';
+        var rail = de.length === 6 ? '<nav class="pathway-rail' + rv() + '" aria-label="Pathway stages">' + de.map(function(n) { return '<button type="button" data-jump="' + n.id + '"><span class="n">' + pad(n.stageNumber) + '</span><span class="l">' + stageWords(n) + '</span></button>'; }).join("") + '</nav>' : "";
+        html += '<section class="dir-section" aria-label="Germany Layer">' + ribbonDe() + '<div class="layer-head' + rv() + '"><h3>' + deWords("Germany — Youth-to-Founder Pathway") + '</h3><span class="badge badge-de">' + de.length + (de.length === 1 ? " Stage" : " Stages") + '</span></div>' + rail + '<div class="cards">' + de.map(function(n) { return card(n, i++); }).join("") + '</div></section>';
       }
       return html;
     }
@@ -806,8 +918,11 @@
       metaEl.innerHTML = '<span>Showing ' + count + ' of ' + NODES.length + ' programmes' + (state.view === "map" && count < NODES.length ? ' · others dimmed' : '') + '</span><span>' + (saved.size ? saved.size + ' saved' : 'Tip: save programmes to build a shortlist') + '</span>';
       clearBtn.classList.toggle("show", !!state.q);
       rootEl.classList.toggle("animate", animateNext);
+      revealNow = animateNext && !!io;
+      if (animateNext && state.view === "map") roleAnimStart = performance.now();
       rootEl.innerHTML = state.view === "map" ? renderMap() : renderDirectory();
       animateNext = false;
+      observeReveals(rootEl);
       if (ro) { ro.disconnect(); ro = null; }
       if (state.view === "map") {
         requestAnimationFrame(drawEdges);
@@ -911,11 +1026,12 @@
         if (state.filter === "saved" || state.view === "map") { var keep = drawerId; render(); drawerId = keep; applyHighlight(); }
         else { renderTabs(); updateSavedUi(); render(); }
         updateSavedUi();
+        document.querySelectorAll('[data-save="' + id + '"]').forEach(function(sb) { sb.classList.remove("pop"); void sb.offsetWidth; sb.classList.add("pop"); });
         toast(saved.has(id) ? "Saved to your shortlist" : "Removed from shortlist");
         return;
       }
       if ((el = t.closest("[data-open]"))) { openDrawer(el.getAttribute("data-open")); return; }
-      if ((el = t.closest("[data-role]"))) { var nr = el.getAttribute("data-role"); state.role = (state.role === nr && nr !== "all") ? "all" : nr; animateNext = state.view === "directory"; render(); return; }
+      if ((el = t.closest("[data-role]"))) { var nr = el.getAttribute("data-role"); state.role = (state.role === nr && nr !== "all") ? "all" : nr; animateNext = state.view === "directory"; roleAnimStart = performance.now(); render(); var pc = roleChipsEl.querySelector('[aria-pressed="true"]'); if (pc) pc.classList.add("pop"); return; }
       if ((el = t.closest("[data-filter]"))) { state.filter = el.getAttribute("data-filter"); render(); return; }
       if ((el = t.closest("[data-view]"))) { var v = el.getAttribute("data-view"); if (v !== state.view) { state.view = v; animateNext = true; hoverId = null; render(); } return; }
       if ((el = t.closest("[data-jump]"))) { var target = document.getElementById("node-" + el.getAttribute("data-jump")); if (target) target.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
@@ -944,12 +1060,71 @@
     var searchTimer = null;
     searchEl.addEventListener("input", function(e) { state.q = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(render, 90); });
     clearBtn.addEventListener("click", function() { state.q = ""; searchEl.value = ""; searchEl.focus(); render(); });
-    window.addEventListener("resize", function() { requestAnimationFrame(drawEdges); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { requestAnimationFrame(drawEdges); });
+    window.addEventListener("resize", function() { requestAnimationFrame(drawEdges); requestAnimationFrame(moveSegPill); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { requestAnimationFrame(drawEdges); requestAnimationFrame(moveSegPill); });
+
+    /* ---------- v6 motion & European layer ---------- */
+    function starPath(cx, cy, R, r) { var d = ""; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; d += (i ? "L" : "M") + (cx + rad * Math.cos(a)).toFixed(2) + " " + (cy + rad * Math.sin(a)).toFixed(2); } return d + "Z"; }
+    function buildEmblem() {
+      var svg = document.getElementById("emblem"); if (!svg) return;
+      var o = '<circle class="emb-halo" cx="100" cy="100" r="99"/><circle class="emb-ring" cx="100" cy="100" r="97"/><g class="emb-rot">';
+      for (var i = 0; i < 72; i++) { var a = i * 5 * Math.PI / 180, major = i % 6 === 0, r1 = major ? 86.5 : 89.5, r2 = 95; o += '<line class="emb-tick' + (major ? ' major' : '') + '" x1="' + (100 + r1 * Math.cos(a)).toFixed(2) + '" y1="' + (100 + r1 * Math.sin(a)).toFixed(2) + '" x2="' + (100 + r2 * Math.cos(a)).toFixed(2) + '" y2="' + (100 + r2 * Math.sin(a)).toFixed(2) + '"/>'; }
+      [0, 90, 180, 270].forEach(function(deg) { o += '<path class="emb-diamond" transform="rotate(' + deg + ' 100 100)" d="M100 0.5 L103 5.5 L100 10.5 L97 5.5Z"/>'; });
+      o += '</g><circle class="emb-ring" cx="100" cy="100" r="84"/><circle class="emb-disc" cx="100" cy="100" r="80.5"/>';
+      [26, 50, 70].forEach(function(rx) { o += '<ellipse class="emb-grat" cx="100" cy="100" rx="' + rx + '" ry="80"/>'; });
+      o += '<line class="emb-grat" x1="100" y1="20" x2="100" y2="180"/>';
+      [-52, -26, 0, 26, 52].forEach(function(dy) { var hw = Math.sqrt(80 * 80 - dy * dy); o += '<line class="emb-grat" x1="' + (100 - hw).toFixed(2) + '" y1="' + (100 + dy) + '" x2="' + (100 + hw).toFixed(2) + '" y2="' + (100 + dy) + '"/>'; });
+      for (var k = 0; k < 12; k++) { var b = -Math.PI / 2 + k * Math.PI / 6; o += '<path class="emb-star" style="--k:' + k + '" d="' + starPath(100 + 56 * Math.cos(b), 100 + 56 * Math.sin(b), 7.4, 3) + '"/>'; }
+      o += '<text class="emb-center" x="100" y="103" text-anchor="middle">Europa</text><text class="emb-sub" x="100" y="115" text-anchor="middle">EU · DE · MMXXVI</text>';
+      svg.innerHTML = o;
+    }
+    function countUp() {
+      if (reduced) return;
+      document.querySelectorAll(".stat-num[data-to]").forEach(function(el, idx) {
+        var to = +el.getAttribute("data-to"), pre = el.getAttribute("data-pre") || "", suf = el.getAttribute("data-suf") || "", t0 = null, dur = 1500, delay = 500 + idx * 130;
+        el.textContent = pre + "0" + suf;
+        function step(ts) { if (t0 === null) t0 = ts; var p = Math.min(1, Math.max(0, (ts - t0 - delay) / dur)), e = 1 - Math.pow(1 - p, 4); el.textContent = pre + Math.round(to * e) + suf; if (p < 1) requestAnimationFrame(step); }
+        requestAnimationFrame(step);
+      });
+    }
+    var barEl = document.getElementById("scroll-bar"), ticking = false;
+    function updateProgress() { ticking = false; var max = document.documentElement.scrollHeight - window.innerHeight; var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0; if (barEl) barEl.style.setProperty("--p", p.toFixed(4)); }
+    window.addEventListener("scroll", function() { if (!ticking) { ticking = true; requestAnimationFrame(updateProgress); } }, { passive: true });
+    function moveSegPill() {
+      var seg = document.querySelector(".segmented"), pill = document.getElementById("seg-pill"); if (!seg || !pill) return;
+      var btn = seg.querySelector('[aria-pressed="true"]'); if (!btn) return;
+      pill.style.width = btn.offsetWidth + "px"; pill.style.transform = "translateX(" + btn.offsetLeft + "px)";
+      seg.classList.add("has-pill");
+      if (!pill.classList.contains("ready")) requestAnimationFrame(function() { requestAnimationFrame(function() { pill.classList.add("ready"); }); });
+    }
+    function showReveal(el) {
+      if (io) io.unobserve(el);
+      el.classList.add("in");
+      var finished = false;
+      function done(ev) { if (finished || (ev && ev.target !== el)) return; finished = true; el.removeEventListener("transitionend", done); el.classList.remove("reveal", "in"); el.style.removeProperty("--d"); }
+      el.addEventListener("transitionend", done);
+      setTimeout(done, 2400);
+    }
+    function observeReveals(scope) {
+      var els = (scope || document).querySelectorAll(".reveal:not(.in)");
+      if (!io) { els.forEach(function(e) { e.classList.remove("reveal"); }); return; }
+      els.forEach(function(e) { io.observe(e); });
+      setTimeout(function() { els.forEach(function(e) { if (e.isConnected && e.classList.contains("reveal") && !e.classList.contains("in") && e.getBoundingClientRect().top < window.innerHeight) showReveal(e); }); }, 1500);
+    }
+    if (!reduced && "IntersectionObserver" in window) {
+      io = new IntersectionObserver(function(entries) { entries.forEach(function(en) { if (en.isIntersecting) showReveal(en.target); }); }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+      document.documentElement.classList.add("js-reveal");
+    } else {
+      document.documentElement.classList.remove("js-reveal");
+    }
 
     paintTheme();
+    buildEmblem();
     readUrl();
     render();
+    observeReveals(document);
+    countUp();
+    updateProgress();
   </script>
 </body>
 </html>
